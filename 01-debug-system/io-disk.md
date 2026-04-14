@@ -294,6 +294,9 @@ oc get pods -n rook-ceph → vérifier Ceph healthy
 
 ---
 
-## 💡 Signal entretien BNP
+## 💡 Tips
 
-> *"J'ai eu un incident etcd disk full sur le Hub cluster Nokia — les WAL logs saturaient le SSD en 48h sur un cluster très actif (ArgoCD sync + 8 clusters). Résolution immédiate : etcdctl defrag + alarm disarm. Résolution durable : PrometheusRule alertant à 6GB + augmentation du disque etcd de 20GB à 50GB via MachineConfig. J'ai documenté tout ça dans un runbook MCO qui est maintenant dans le repo openshift-mco-incident-runbooks."*
+- Pour etcd : `wal_fsync_duration P99 > 10ms` = problème IO — SSD obligatoire, jamais de HDD pour etcd
+- Créer une PrometheusRule alertant à **6GB** de DB size etcd pour déclencher le defrag avant d'atteindre la limite 8GB
+- Les fichiers supprimés mais encore ouverts (`lsof | grep deleted`) ne libèrent pas l'espace disque — redémarrer le process concerné
+- Sur RHCOS, nettoyer les images CRI-O inutilisées avec `crictl rmi --prune` si `/var/lib/containers` est plein

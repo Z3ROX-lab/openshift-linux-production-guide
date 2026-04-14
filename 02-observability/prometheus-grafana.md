@@ -308,6 +308,9 @@ spec:
 
 ---
 
-## 💡 Signal entretien BNP
+## 💡 Tips
 
-> *"Sur le Hub cluster Nokia, j'avais Prometheus federation — chaque cluster local remote-write vers le Prometheus central Hub. Grafana Hub affichait 9 clusters en vue unifiée. Pour le debug MCO quotidien, j'utilisais directement Console OCP → Observe → Dashboards → Node Exporter avant de descendre vers oc describe. En production on ne SSH jamais en premier — Prometheus d'abord, `oc describe` ensuite, `oc debug node` en dernier recours car RHCOS est immuable."*
+- En production RHCOS : Prometheus/Grafana d'abord, `oc describe` ensuite, `oc debug node` en dernier recours
+- Activer `openshift-user-workload-monitoring` pour permettre aux équipes applicatives de créer leurs propres ServiceMonitor/PrometheusRule sans toucher au stack cluster
+- `remote-write` Prometheus vers un hub central = pattern recommandé pour les architectures multi-cluster (évite de multiplier les accès aux clusters spoke)
+- LogQL Loki + audit logs = combinaison puissante pour les investigations sécurité (qui a supprimé ce secret ? qui a modifié ce configmap ?)

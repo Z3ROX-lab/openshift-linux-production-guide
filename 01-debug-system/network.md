@@ -339,6 +339,9 @@ Si MTU physique < MTU cluster → fragmentation
 
 ---
 
-## 💡 Signal entretien BNP
+## 💡 Tips
 
-> *"Sur la migration OCP 3.11→4.x O-RAN, le gRPC TLS port 50051 était bloqué après migration SDN vers OVN-Kubernetes — les NetworkPolicies SDN ne se comportent pas pareil sur OVN. J'ai diagnostiqué avec `nc -zv` depuis le pod VIAVI → timeout = DROP NetworkPolicy. J'ai réécrit toutes les NetworkPolicies namespace par namespace, validé avec tcpdump sur le pod Kafka pour confirmer la réception des paquets gRPC. Le pipeline VIAVI→Kafka était rétabli en 2h."*
+- Un timeout réseau entre pods = NetworkPolicy trop restrictive (DROP silencieux) — tester avec `nc -zv` depuis le pod
+- DNS lent (`coredns_dns_request_duration P99 > 100ms`) impacte toutes les apps — à monitorer en priorité
+- MTU mismatch OVN-Kubernetes : toujours vérifier que le MTU physique > MTU cluster (1500 > 1400 + overhead VXLAN)
+- Après migration SDN → OVN-Kubernetes, réécrire systématiquement toutes les NetworkPolicies — le comportement n'est pas identique

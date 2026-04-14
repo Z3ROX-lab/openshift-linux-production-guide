@@ -435,6 +435,9 @@ oc patch complianceremediation <name> -n openshift-compliance \
 
 ---
 
-## 💡 Signal entretien BNP
+## 💡 Tips
 
-> *"Sur Nokia Cloud RAN, le hardening passait par MachineConfig + Compliance Operator avec profil NIST SP 800-53. Le Compliance Operator scannait chaque node et remontait les violations dans des ComplianceCheckResult — on avait une PrometheusRule qui alertait sur les scores de conformité. Sur GTT, les logs audit API Server étaient forwardés via ClusterLogForwarder vers Splunk on-prem SIEM avec des règles de corrélation sur les accès aux secrets et élévations de privilèges — requis pour la conformité données classifiées C1-C5."*
+- Sur RHCOS, tout hardening passe par **MachineConfig** — jamais de modification directe de l'OS
+- Un pod qui crashe après migration OCP 3.x → 4.x = souvent SELinux + `runAsNonRoot` enforced — rebuilder l'image avec USER non-root
+- Le Compliance Operator peut appliquer les remediations automatiquement via `ComplianceRemediation` — attention aux MachineConfig générés qui déclenchent un rolling reboot
+- `oc auth can-i --list --as=<user>` = commande indispensable pour auditer les droits RBAC d'un service account ou d'un user

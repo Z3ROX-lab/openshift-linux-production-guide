@@ -274,6 +274,9 @@ Solution : augmenter count dans PerformanceProfile
 
 ---
 
-## 💡 Signal entretien BNP
+## 💡 Tips
 
-> *"Sur les DU clusters Nokia, DPDK nécessitait des HugePages 1Gi — sans ça les pods crashaient en OOMKilled car DPDK ne fonctionne pas avec la mémoire paginée standard. On allouait 16GB de HugePages 1G via PerformanceProfile NTO. Pour monitorer, on avait une PrometheusRule qui alertait quand HugePages_Free tombait sous 20% — ça permettait d'anticiper avant que les pods ne crashent."*
+- Utiliser `MemAvailable` (pas `MemFree`) pour évaluer la RAM réellement disponible — le cache kernel est récupérable
+- Un pod OOMKilled avec Exit Code 137 = SIGKILL envoyé par le kernel — augmenter la memory limit ou corriger la fuite mémoire
+- Alerter sur `container_memory_working_set_bytes > 90% de la limit` pour anticiper les OOMKill avant qu'ils se produisent
+- Sur les workloads DPDK/RAN, HugePages 1G sont obligatoires — le pod crashera immédiatement sans allocation suffisante

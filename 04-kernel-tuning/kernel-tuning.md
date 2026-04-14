@@ -364,6 +364,9 @@ cat /var/lib/kubelet/config.json | grep topologyManager
 
 ---
 
-## 💡 Signal entretien BNP
+## 💡 Tips
 
-> *"Sur Nokia DU clusters, le kernel-rt était déployé via PerformanceProfile NTO. Le CPU pinning dédié les CPUs 2-31 exclusivement aux workloads RAN — condition : pods en Guaranteed QoS avec cpu requests == limits entiers. Le Topology Manager en single-numa-node garantissait que CPU + RAM + SR-IOV VF étaient sur le même socket — sans ça, le NUMA crossing ajoutait ~80ns de latence sur chaque paquet eCPRI, ce qui dépassait le budget latence 3GPP NR. Sur BNP, ce type de tuning s'applique pour les workloads Java critiques (JVM + HugePages 2MB) ou les bases de données Oracle (CPU pinning + NUMA)."*
+- Le CPU pinning nécessite impérativement des cpu requests **entiers** (ex: `cpu: "4"`) — une valeur en millicores (`100m`) ne sera jamais pinnée par CPU Manager
+- PerformanceProfile NTO génère automatiquement MachineConfig + KubeletConfig + TunedProfile — pas besoin de les créer manuellement
+- NUMA crossing = latence doublée sur l'accès mémoire — toujours aligner CPU + RAM + SR-IOV VF sur le même socket pour les workloads sensibles à la latence
+- HugePages 2MB suffisent pour JVM/PostgreSQL — réserver HugePages 1GB uniquement pour les workloads DPDK/RAN qui en ont vraiment besoin

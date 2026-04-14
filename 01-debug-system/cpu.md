@@ -232,6 +232,9 @@ Escalader vers équipe infrastructure/virtualisation
 
 ---
 
-## 💡 Signal entretien BNP
+## 💡 Tips
 
-> *"Sur un DU cluster Nokia avec kernel-rt, le CPU pinning via PerformanceProfile NTO dédié les CPUs 2-31 exclusivement aux workloads RAN. Si un pod débordait sur les CPUs reserved (0-1), ça impactait la latence fronthaul. Je diagnostiquais d'abord via Grafana Node Exporter dashboard, puis PromQL pour identifier le pod avec `container_cpu_cfs_throttled_seconds_total`, et enfin `oc describe node` pour vérifier l'allocation CPU Manager."*
+- Toujours commencer par **Grafana Node Exporter dashboard** avant SSH — `oc adm top nodes` en second
+- Un pod avec CPU throttling élevé n'est pas forcément un problème d'infra — vérifier les **cpu limits** du PodSpec
+- Sur les workloads temps-réel, le CPU pinning via Guaranteed QoS + CPU Manager static policy est indispensable — un cpu request en `100m` (non entier) ne sera jamais pinné
+- `container_cpu_cfs_throttled_seconds_total` est la métrique la plus utile pour diagnostiquer une app lente sans CPU node saturé
